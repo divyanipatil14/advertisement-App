@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
 import { TRANSLATIONS } from '../data/translations';
-import { CITIES, INITIAL_NOTIFICATIONS, USER_PROFILE } from '../data/mockData';
+import { CITIES, INDORE_AREAS, INITIAL_NOTIFICATIONS, USER_PROFILE } from '../data/mockData';
 import { INITIAL_REELS, INITIAL_REEL_COMMENTS } from '../data/reelsData';
 import {
   INITIAL_TRANSACTIONS,
@@ -17,6 +17,8 @@ import {
   INITIAL_AUDIT_LEDGER,
   INITIAL_FRAUD_ALERTS,
 } from '../data/adminData';
+import { INITIAL_OPINION_BATTLES } from '../data/opinionBattleData';
+import reelFood from '../assets/reel_food.jpg';
 
 const AppContext = createContext(null);
 
@@ -24,6 +26,7 @@ export function AppProvider({ children }) {
   const [language, setLanguage] = useState('en');
   const [activeTab, setActiveTab] = useState('home');
   const [selectedCity, setSelectedCity] = useState(CITIES[0]); // Default: Indore, MP
+  const [selectedArea, setSelectedArea] = useState(INDORE_AREAS[0]); // Default: All Indore
   const [xp, setXp] = useState(USER_PROFILE.xpCurrent);
   const [cash, setCash] = useState(USER_PROFILE.cashBalance);
   const [pendingCash, setPendingCash] = useState(INITIAL_PENDING_CASH);
@@ -82,6 +85,22 @@ export function AppProvider({ children }) {
   const [activeCommentReelId, setActiveCommentReelId] = useState(null);
   const [showUploadReelModal, setShowUploadReelModal] = useState(false);
   const [showWithdrawModal, setShowWithdrawModal] = useState(false);
+  const [showScanQrModal, setShowScanQrModal] = useState(false);
+
+  // 360° Marketplace, Vendors, Mini-Cinema & Opinion Battle states
+  const [selectedPackageForBooking, setSelectedPackageForBooking] = useState(null);
+  const [selectedVendorForQuote, setSelectedVendorForQuote] = useState(null);
+  const [vendorQuotes, setVendorQuotes] = useState([]);
+  const [activeCinemaVideo, setActiveCinemaVideo] = useState(null);
+  const [watchedCinemaIds, setWatchedCinemaIds] = useState([]);
+  const [votedBattles, setVotedBattles] = useState({});
+  const [battleVotes, setBattleVotes] = useState(() =>
+    INITIAL_OPINION_BATTLES.reduce((acc, b) => {
+      acc[b.id] = { a: b.optionA.initialVotes, b: b.optionB.initialVotes };
+      return acc;
+    }, {})
+  );
+  const [showSponsorBattleModal, setShowSponsorBattleModal] = useState(false);
 
   const t = TRANSLATIONS[language];
 
@@ -114,9 +133,34 @@ export function AppProvider({ children }) {
   const selectCity = useCallback(
     (city) => {
       setSelectedCity(city);
+      setSelectedArea(INDORE_AREAS[0]);
       setShowCityModal(false);
       showToast(
-        language === 'hi' ? `शहर बदला गया: ${city.nameHi}` : `City updated to ${city.name}`,
+        language === 'hi'
+          ? `यहाँ के ऑफर्स दिख रहे हैं: ${city.nameHi}`
+          : `Showing offers for ${city.name}`,
+        'info'
+      );
+    },
+    [language, showToast]
+  );
+
+  const selectArea = useCallback(
+    (area) => {
+      setSelectedCity(CITIES[0]); // Indore
+      setSelectedArea(area);
+      const label =
+        area.id === 'all'
+          ? language === 'hi'
+            ? 'पूरा इंदौर'
+            : 'All Indore'
+          : language === 'hi'
+            ? `${area.nameHi}, इंदौर`
+            : `${area.name}, Indore`;
+      showToast(
+        language === 'hi'
+          ? `यहाँ के ऑफर्स दिख रहे हैं: ${label}`
+          : `Showing offers for ${label}`,
         'info'
       );
     },
@@ -691,6 +735,207 @@ export function AppProvider({ children }) {
     setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
   }, []);
 
+  const markNotificationRead = useCallback((id) => {
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, unread: false } : n))
+    );
+  }, []);
+
+  const dismissNotification = useCallback((id) => {
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
+  }, []);
+
+  // Scan Shop QR quick redeem -> credits Wallet Cash, updates couponsCount, Transaction History & Notifications!
+  const redeemScannedQr = useCallback(
+    (shopQr) => {
+      setCash((prev) => prev + shopQr.reward);
+      setCouponsCount((prev) => prev + 1);
+      pushTransaction({
+        activity: `QR Redeemed — ${shopQr.shop}, ${shopQr.area.split(',')[0]}`,
+        activityHi: `QR रिडीम — ${shopQr.shop}, ${shopQr.area.split(',')[0]}`,
+        type: 'earned',
+        amount: `+₹${shopQr.reward}.00`,
+        isXp: false,
+        status: 'Approved',
+      });
+      setNotifications((prev) => [
+        {
+          id: `n-qr-${Date.now()}`,
+          group: 'today',
+          title: `🎉 Coupon Redeemed at ${shopQr.shop}! +₹${shopQr.reward} Added`,
+          titleHi: `🎉 ${shopQr.shop} पर कूपन रिडीम हुआ! +₹${shopQr.reward} जुड़े`,
+          desc: `Code ${shopQr.code} verified at counter.`,
+          descHi: `कोड ${shopQr.code} काउंटर पर वेरीफाई हुआ।`,
+          time: 'Just now',
+          timeHi: 'अभी',
+          targetTab: 'wallet',
+          unread: true,
+        },
+        ...prev,
+      ]);
+      showToast(
+        language === 'hi'
+          ? `${shopQr.shop} पर कूपन रिडीम! +₹${shopQr.reward} रिवॉर्ड जुड़ा`
+          : `Coupon Redeemed at ${shopQr.shop}! +₹${shopQr.reward} Reward Added`,
+        'cash'
+      );
+    },
+    [language, pushTransaction, showToast]
+  );
+
+  // Book a 360° Combo Package -> Live syncs with Advertiser Campaigns & Admin Approval Queue
+  const bookComboPackage = useCallback(
+    ({ pkg, city }) => {
+      const campaignId = `PKG-${Math.floor(300 + Math.random() * 699)}`;
+      const newCampaign = {
+        id: campaignId,
+        name: `${pkg.name} (${city})`,
+        nameHi: `${pkg.nameHi} (${city})`,
+        adType: pkg.adTypeLabel,
+        adTypeHi: pkg.adTypeLabelHi,
+        city,
+        budget: pkg.price,
+        budgetSpent: 0,
+        verifiedViews: 0,
+        clicks: 0,
+        qrRedeemed: 0,
+        status: 'Pending Approval',
+        duration: '30 Days',
+      };
+      setAdvertiserCampaigns((prev) => [newCampaign, ...prev]);
+      setAdApprovalQueue((prev) => [
+        {
+          id: `ADQ-${Math.floor(500 + Math.random() * 499)}`,
+          campaignId,
+          campaignName: `${pkg.name} — ${city}`,
+          advertiser: userProfile.name,
+          adType: pkg.adTypeLabel,
+          city,
+          budget: pkg.price,
+          image: pkg.creative || reelFood,
+          submittedAt: 'Just now',
+          status: 'Pending',
+        },
+        ...prev,
+      ]);
+      setSelectedPackageForBooking(null);
+      showToast(
+        language === 'hi'
+          ? `${pkg.nameHi} बुक हुआ! आपके कैंपेन और एडमिन कतार में जुड़ गया।`
+          : `${pkg.name} booked! Added to Campaigns & Admin Queue.`,
+        'success'
+      );
+    },
+    [language, showToast, userProfile.name]
+  );
+
+  // Local Print & Outdoor Vendor Quote Request
+  const submitVendorQuote = useCallback(
+    ({ vendor, service, quantity, city, phone, note }) => {
+      const quote = {
+        id: `QTE-${Date.now()}`,
+        vendorId: vendor.id,
+        vendorName: vendor.name,
+        service,
+        quantity,
+        city,
+        phone,
+        note,
+        createdAt: 'Just now',
+      };
+      setVendorQuotes((prev) => [quote, ...prev]);
+      setSelectedVendorForQuote(null);
+      showToast(t.vendors.quoteModal.submittedToast, 'success');
+    },
+    [showToast, t.vendors.quoteModal.submittedToast]
+  );
+
+  // Regional Mini-Cinema XP Claim
+  const claimCinemaXp = useCallback(
+    (video) => {
+      if (watchedCinemaIds.includes(video.id)) return;
+      setWatchedCinemaIds((prev) => [...prev, video.id]);
+      setXp((prev) => prev + video.xpReward);
+      pushTransaction({
+        activity: `Mini-Cinema: ${video.title}`,
+        activityHi: `मिनी-सिनेमा: ${video.titleHi}`,
+        type: 'earned',
+        amount: `+${video.xpReward} XP`,
+        isXp: true,
+        status: 'Approved',
+      });
+      showToast(
+        language === 'hi'
+          ? `मिनी-सिनेमा पूरा देखा! +${video.xpReward} XP मिले 🎬`
+          : `Mini-Cinema watched! +${video.xpReward} XP earned 🎬`,
+        'xp'
+      );
+    },
+    [language, pushTransaction, showToast, watchedCinemaIds]
+  );
+
+  // Free Public Opinion Battle Vote (No Betting, Instant +10 XP)
+  const castOpinionVote = useCallback(
+    (battle, choice) => {
+      if (votedBattles[battle.id]) return;
+      setVotedBattles((prev) => ({ ...prev, [battle.id]: choice }));
+      setBattleVotes((prev) => {
+        const current = prev[battle.id] || {
+          a: battle.optionA.initialVotes,
+          b: battle.optionB.initialVotes,
+        };
+        return {
+          ...prev,
+          [battle.id]: {
+            a: current.a + (choice === 'A' ? 1 : 0),
+            b: current.b + (choice === 'B' ? 1 : 0),
+          },
+        };
+      });
+      setXp((prev) => prev + battle.xpReward);
+      pushTransaction({
+        activity: `Opinion Battle Vote: ${battle.question}`,
+        activityHi: `ओपिनियन बैटल वोट: ${battle.questionHi}`,
+        type: 'earned',
+        amount: `+${battle.xpReward} XP`,
+        isXp: true,
+        status: 'Approved',
+      });
+      showToast(
+        language === 'hi'
+          ? `वोट दर्ज हुआ! +${battle.xpReward} XP वॉलेट में जुड़े 🎉`
+          : `Free vote counted! +${battle.xpReward} XP added to Wallet 🎉`,
+        'xp'
+      );
+    },
+    [language, pushTransaction, showToast, votedBattles]
+  );
+
+  // Sponsor Front-Page Opinion Battle Inquiry
+  const submitBattleSponsorship = useCallback(
+    ({ brandName, topic, city, contact }) => {
+      const campaignId = `BTL-${Math.floor(100 + Math.random() * 899)}`;
+      setAdApprovalQueue((prev) => [
+        {
+          id: `ADQ-${Math.floor(600 + Math.random() * 399)}`,
+          campaignId,
+          campaignName: `Opinion Battle: ${topic}`,
+          advertiser: `${brandName} (${contact})`,
+          adType: 'Opinion Battle Sponsor',
+          city,
+          budget: 7500,
+          image: reelFood,
+          submittedAt: 'Just now',
+          status: 'Pending',
+        },
+        ...prev,
+      ]);
+      setShowSponsorBattleModal(false);
+      showToast(t.opinionBattle.modal.successToast, 'success');
+    },
+    [showToast, t.opinionBattle.modal.successToast]
+  );
+
   const unreadCount = notifications.filter((n) => n.unread).length;
 
   return (
@@ -704,6 +949,8 @@ export function AppProvider({ children }) {
         setActiveTab,
         selectedCity,
         selectCity,
+        selectedArea,
+        selectArea,
         xp,
         cash,
         pendingCash,
@@ -722,6 +969,8 @@ export function AppProvider({ children }) {
         notifications,
         unreadCount,
         markAllNotificationsRead,
+        markNotificationRead,
+        dismissNotification,
         toast,
         showToast,
         // Reels
@@ -791,6 +1040,27 @@ export function AppProvider({ children }) {
         setShowUploadReelModal,
         showWithdrawModal,
         setShowWithdrawModal,
+        showScanQrModal,
+        setShowScanQrModal,
+        redeemScannedQr,
+        // 360° Marketplace, Vendors, Mini-Cinema & Opinion Battle
+        selectedPackageForBooking,
+        setSelectedPackageForBooking,
+        bookComboPackage,
+        selectedVendorForQuote,
+        setSelectedVendorForQuote,
+        vendorQuotes,
+        submitVendorQuote,
+        activeCinemaVideo,
+        setActiveCinemaVideo,
+        watchedCinemaIds,
+        claimCinemaXp,
+        votedBattles,
+        battleVotes,
+        castOpinionVote,
+        showSponsorBattleModal,
+        setShowSponsorBattleModal,
+        submitBattleSponsorship,
       }}
     >
       {children}

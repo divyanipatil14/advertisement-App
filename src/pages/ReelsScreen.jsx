@@ -1,14 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronUp, ChevronDown, Plus, Clapperboard } from 'lucide-react';
+import { ChevronUp, ChevronDown, Plus, Clapperboard, Film } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import ReelCategoryBar from '../components/reels/ReelCategoryBar';
 import ReelCard from '../components/reels/ReelCard';
 import ReelsSidebarPanel from '../components/reels/ReelsSidebarPanel';
+import MiniCinemaSection from '../components/reels/MiniCinemaSection';
 
 export default function ReelsScreen() {
   const { t, reelsList, setShowUploadReelModal } = useApp();
   const rp = t.reelsPage;
+  const mc = t.miniCinema;
 
+  const [videoMode, setVideoMode] = useState('reels'); // 'reels' | 'cinema'
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [activeIndex, setActiveIndex] = useState(0);
   const [isMuted, setIsMuted] = useState(true);
@@ -50,8 +53,42 @@ export default function ReelsScreen() {
 
   return (
     <div className="animate-fade-in w-full max-w-7xl mx-auto lg:px-6 xl:px-8 lg:py-5">
-      {/* Category Filter Pills (Top) */}
-      <ReelCategoryBar selected={selectedCategory} onSelect={setSelectedCategory} />
+      {/* Sub-tab Switcher: Short Reels (15s) vs Malwa Mini-Cinema (2–10 min) */}
+      <div className="px-4 lg:px-0 pt-3 lg:pt-0 pb-2">
+        <div className="inline-flex w-full sm:w-auto p-1 rounded-2xl bg-slate-200/75 border border-slate-200">
+          <button
+            type="button"
+            onClick={() => setVideoMode('reels')}
+            className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold transition tap-scale ${
+              videoMode === 'reels'
+                ? 'bg-navy text-white shadow-sm'
+                : 'text-slate-600 hover:text-navy'
+            }`}
+          >
+            <Clapperboard className="w-3.5 h-3.5" />
+            <span>{mc.reelsTab}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setVideoMode('cinema')}
+            className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold transition tap-scale ${
+              videoMode === 'cinema'
+                ? 'bg-gradient-to-r from-brand to-indigo-600 text-white shadow-sm'
+                : 'text-slate-600 hover:text-brand'
+            }`}
+          >
+            <Film className="w-3.5 h-3.5" />
+            <span>{mc.cinemaTab}</span>
+          </button>
+        </div>
+      </div>
+
+      {videoMode === 'cinema' ? (
+        <MiniCinemaSection />
+      ) : (
+        <>
+          {/* Category Filter Pills (Top) */}
+          <ReelCategoryBar selected={selectedCategory} onSelect={setSelectedCategory} />
 
       {filteredReels.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 px-6 text-center">
@@ -137,14 +174,16 @@ export default function ReelsScreen() {
       )}
 
       {/* Floating + Upload Button (Mobile primary, Desktop subtle shortcut) */}
-      <button
-        onClick={() => setShowUploadReelModal(true)}
-        className="fixed bottom-[76px] right-4 sm:right-[calc(50%-208px)] lg:bottom-7 lg:right-7 z-30 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-gradient-to-r from-brand to-indigo-600 text-white text-xs font-extrabold shadow-glow-purple hover:brightness-110 transition-all tap-scale ring-2 ring-white/30"
-        aria-label={rp.uploadReelTitle}
-      >
-        <Plus className="w-4 h-4 stroke-[3px]" />
-        <span>{rp.upload}</span>
-      </button>
+          <button
+            onClick={() => setShowUploadReelModal(true)}
+            className="fixed bottom-[76px] right-4 sm:right-[calc(50%-208px)] lg:bottom-7 lg:right-7 z-30 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-gradient-to-r from-brand to-indigo-600 text-white text-xs font-extrabold shadow-glow-purple hover:brightness-110 transition-all tap-scale ring-2 ring-white/30"
+            aria-label={rp.uploadReelTitle}
+          >
+            <Plus className="w-4 h-4 stroke-[3px]" />
+            <span>{rp.upload}</span>
+          </button>
+        </>
+      )}
     </div>
   );
 }

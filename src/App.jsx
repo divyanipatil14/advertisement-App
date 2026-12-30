@@ -20,6 +20,12 @@ import WithdrawModal from './components/modals/WithdrawModal';
 import CreateCampaignModal from './components/modals/CreateCampaignModal';
 import EditProfileModal from './components/modals/EditProfileModal';
 import PostCommentsModal from './components/modals/PostCommentsModal';
+import PackageBookingModal from './components/modals/PackageBookingModal';
+import VendorQuoteModal from './components/modals/VendorQuoteModal';
+import MiniCinemaModal from './components/modals/MiniCinemaModal';
+import SponsorBattleModal from './components/modals/SponsorBattleModal';
+import ScanQrModal from './components/modals/ScanQrModal';
+import NotificationDrawer from './components/layout/NotificationDrawer';
 import Toast from './components/common/Toast';
 
 function AppContent() {
@@ -78,6 +84,12 @@ function AppContent() {
       <CreateCampaignModal />
       <EditProfileModal />
       <PostCommentsModal />
+      <PackageBookingModal />
+      <VendorQuoteModal />
+      <MiniCinemaModal />
+      <SponsorBattleModal />
+      <ScanQrModal />
+      <NotificationDrawer />
       <Toast />
     </MobileShell>
   );

@@ -6,12 +6,13 @@ import {
   Copy,
   Check,
   IndianRupee,
+  QrCode,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { REFERRAL_CODE } from '../../data/walletData';
 
 export default function WalletActionBar() {
-  const { t, setShowWithdrawModal, showToast, cash } = useApp();
+  const { t, setShowWithdrawModal, setShowScanQrModal, showToast, cash } = useApp();
   const wp = t.walletPage;
   const [copied, setCopied] = useState(false);
 
@@ -45,16 +46,27 @@ export default function WalletActionBar() {
           </div>
         </div>
 
-        <button
-          onClick={() => setShowWithdrawModal(true)}
-          className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-2xl bg-gradient-to-r from-navy via-slate-800 to-brand text-white text-sm font-extrabold shadow-lg hover:brightness-110 transition-all tap-scale"
-        >
-          <span>{wp.withdrawBtn}</span>
-          <span className="px-2 py-0.5 rounded-full bg-white/15 text-emerald-300 text-xs font-extrabold">
-            ₹{cash.toFixed(0)}
-          </span>
-          <ArrowUpRight className="w-4 h-4" />
-        </button>
+        <div className="flex flex-col sm:flex-row gap-2">
+          <button
+            onClick={() => setShowWithdrawModal(true)}
+            className="flex-1 inline-flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl bg-gradient-to-r from-navy via-slate-800 to-brand text-white text-xs sm:text-sm font-extrabold shadow-lg hover:brightness-110 transition-all tap-scale"
+          >
+            <span>{wp.withdrawBtn}</span>
+            <span className="px-1.5 py-0.5 rounded-full bg-white/15 text-emerald-300 text-[11px] font-extrabold">
+              ₹{cash.toFixed(0)}
+            </span>
+            <ArrowUpRight className="w-4 h-4 shrink-0" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowScanQrModal(true)}
+            className="inline-flex items-center justify-center gap-1.5 py-3 px-4 rounded-2xl bg-gold hover:bg-gold-light text-navy text-xs sm:text-sm font-extrabold shadow-glow-gold transition-all tap-scale shrink-0"
+          >
+            <QrCode className="w-4 h-4" />
+            <span>{t.scanQr.btnLabel}</span>
+          </button>
+        </div>
       </div>
 
       {/* Right: Refer & Earn Banner */}

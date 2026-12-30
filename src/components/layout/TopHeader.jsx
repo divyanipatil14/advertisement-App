@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Bell, ChevronDown, Coins, IndianRupee, MapPin, Sparkles, CheckCheck, X, Briefcase, ShieldCheck, Home, Check } from 'lucide-react';
+import { Bell, ChevronDown, Coins, IndianRupee, QrCode, Briefcase, ShieldCheck, Home, Check } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import CityAreaDropdown from './CityAreaDropdown';
 
 export default function TopHeader() {
   const [showModeMenu, setShowModeMenu] = useState(false);
@@ -8,17 +9,13 @@ export default function TopHeader() {
     language,
     toggleLanguage,
     t,
-    selectedCity,
-    setShowCityModal,
     xp,
     cash,
     activeTab,
     setActiveTab,
     unreadCount,
-    showNotifications,
     setShowNotifications,
-    notifications,
-    markAllNotificationsRead,
+    setShowScanQrModal,
   } = useApp();
 
   const formattedXp = xp.toLocaleString('en-IN');
@@ -47,34 +44,34 @@ export default function TopHeader() {
       {/* MOBILE HEADER (< lg) */}
       <div className="lg:hidden">
         {/* Row 1: Brand Logo, EN/हि Toggle, Notification Bell */}
-        <div className="px-4 pt-3.5 pb-2 flex items-center justify-between gap-2">
+        <div className="px-3 sm:px-4 pt-3.5 pb-2 flex items-center justify-between gap-1.5">
           <button
             onClick={() => setActiveTab('home')}
-            className="flex items-center gap-2.5 tap-scale focus:outline-none"
+            className="flex items-center gap-2 tap-scale focus:outline-none min-w-0 shrink"
             aria-label="AdMitra Home"
           >
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-light via-brand to-indigo-700 flex items-center justify-center shadow-glow-purple relative">
-              <span className="font-extrabold text-white text-lg leading-none tracking-tight">A</span>
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-brand-light via-brand to-indigo-700 flex items-center justify-center shadow-glow-purple relative shrink-0">
+              <span className="font-extrabold text-white text-base sm:text-lg leading-none tracking-tight">A</span>
               <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-gold ring-2 ring-navy" />
             </div>
-            <div className="text-left">
+            <div className="text-left min-w-0">
               <div className="flex items-center gap-1 leading-none">
-                <span className="text-[17px] font-extrabold tracking-tight text-white">
+                <span className="text-[15px] sm:text-[17px] font-extrabold tracking-tight text-white">
                   Ad<span className="text-gold-light">Mitra</span>
                 </span>
               </div>
-              <p className="text-[10px] text-slate-300 font-medium mt-0.5 leading-none">
+              <p className="text-[9.5px] sm:text-[10px] text-slate-300 font-medium mt-0.5 leading-none truncate max-w-[110px] sm:max-w-none">
                 {language === 'hi' ? t.taglineHindi : 'देखो, खेलो, जुड़ो और कमाओ!'}
               </p>
             </div>
           </button>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             {/* Unified Mobile Mode Switcher Pill */}
             <div className="relative">
               <button
                 onClick={() => setShowModeMenu((prev) => !prev)}
-                className={`h-9 px-2.5 rounded-full border flex items-center gap-1 text-[10.5px] font-extrabold transition tap-scale ${
+                className={`h-8 sm:h-9 px-2 sm:px-2.5 rounded-full border flex items-center gap-1 text-[10px] sm:text-[10.5px] font-extrabold transition tap-scale ${
                   isAdmin
                     ? 'bg-emerald-500 text-navy border-emerald-400'
                     : isAdvertiser
@@ -143,31 +140,25 @@ export default function TopHeader() {
               )}
             </div>
             <LanguageToggle language={language} toggleLanguage={toggleLanguage} mobile />
+            <button
+              onClick={() => setShowScanQrModal(true)}
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border bg-navy-light border-white/10 text-gold-light hover:bg-slate-700/80 flex items-center justify-center transition tap-scale"
+              aria-label={t.scanQr.title}
+              title={t.scanQr.title}
+            >
+              <QrCode className="w-4 h-4 sm:w-[17px] sm:h-[17px]" />
+            </button>
             <NotificationBell
-              t={t}
-              language={language}
               unreadCount={unreadCount}
-              showNotifications={showNotifications}
-              setShowNotifications={setShowNotifications}
-              notifications={notifications}
-              markAllNotificationsRead={markAllNotificationsRead}
+              onClick={() => setShowNotifications((prev) => !prev)}
               mobile
             />
           </div>
         </div>
 
-        {/* Row 2: City Selector Pill & Wallet Quick-Badge */}
+        {/* Row 2: City & Area Dropdown Pill & Wallet Quick-Badge */}
         <div className="px-4 pb-3 pt-1 flex items-center justify-between gap-2">
-          <button
-            onClick={() => setShowCityModal(true)}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 transition tap-scale max-w-[46%]"
-          >
-            <MapPin className="w-3.5 h-3.5 text-gold-light shrink-0" />
-            <span className="text-[11px] font-semibold text-white truncate">
-              {language === 'hi' ? selectedCity.nameHi : selectedCity.name}
-            </span>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-300 shrink-0" />
-          </button>
+          <CityAreaDropdown mobile />
 
           <button
             onClick={() => setActiveTab('wallet')}
@@ -206,16 +197,17 @@ export default function TopHeader() {
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
-          {/* City Selector Pill */}
+          {/* City & Area Dropdown Pill */}
+          <CityAreaDropdown />
+
+          {/* Quick Scan QR Button */}
           <button
-            onClick={() => setShowCityModal(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-navy transition tap-scale"
+            onClick={() => setShowScanQrModal(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gold-soft hover:bg-gold border border-amber-200 text-navy text-xs font-extrabold transition tap-scale"
+            aria-label={t.scanQr.title}
           >
-            <MapPin className="w-3.5 h-3.5 text-brand shrink-0" />
-            <span className="text-xs font-bold whitespace-nowrap">
-              {language === 'hi' ? selectedCity.nameHi : selectedCity.name}
-            </span>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+            <QrCode className="w-3.5 h-3.5 text-amber-700" />
+            <span>{t.scanQr.shortLabel}</span>
           </button>
 
           {/* Wallet Quick-Badge */}
@@ -239,13 +231,8 @@ export default function TopHeader() {
 
           {/* Notification Bell */}
           <NotificationBell
-            t={t}
-            language={language}
             unreadCount={unreadCount}
-            showNotifications={showNotifications}
-            setShowNotifications={setShowNotifications}
-            notifications={notifications}
-            markAllNotificationsRead={markAllNotificationsRead}
+            onClick={() => setShowNotifications((prev) => !prev)}
           />
         </div>
       </div>
@@ -290,91 +277,27 @@ function LanguageToggle({ language, toggleLanguage, mobile = false }) {
   );
 }
 
-function NotificationBell({
-  t,
-  language,
-  unreadCount,
-  showNotifications,
-  setShowNotifications,
-  notifications,
-  markAllNotificationsRead,
-  mobile = false,
-}) {
+function NotificationBell({ unreadCount, onClick, mobile = false }) {
   return (
-    <div className="relative">
-      <button
-        onClick={() => setShowNotifications((prev) => !prev)}
-        className={`w-9 h-9 rounded-full border flex items-center justify-center transition tap-scale ${
-          mobile
-            ? 'bg-navy-light border-white/10 text-slate-200 hover:text-white hover:bg-slate-700/80'
-            : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
-        }`}
-        aria-label="Notifications"
-      >
-        <Bell className="w-[18px] h-[18px]" />
-        {unreadCount > 0 && (
-          <span
-            className={`absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-gold text-navy text-[10px] font-extrabold flex items-center justify-center ring-2 ${
-              mobile ? 'ring-navy' : 'ring-white'
-            }`}
-          >
-            {unreadCount}
-          </span>
-        )}
-      </button>
-
-      {showNotifications && (
-        <>
-          <div className="fixed inset-0 z-30" onClick={() => setShowNotifications(false)} />
-          <div className="absolute right-0 mt-2 w-72 bg-white text-navy rounded-2xl shadow-2xl border border-slate-100 z-40 overflow-hidden animate-fade-in">
-            <div className="px-3.5 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
-              <div className="flex items-center gap-1.5 font-bold text-xs text-navy">
-                <Sparkles className="w-3.5 h-3.5 text-brand" />
-                <span>{t.notifications}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                {unreadCount > 0 && (
-                  <button
-                    onClick={markAllNotificationsRead}
-                    className="text-[11px] font-semibold text-brand flex items-center gap-0.5 hover:underline"
-                  >
-                    <CheckCheck className="w-3 h-3" />
-                    {t.markAllRead}
-                  </button>
-                )}
-                <button
-                  onClick={() => setShowNotifications(false)}
-                  className="text-slate-400 hover:text-navy"
-                  aria-label="Close notifications"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-            <div className="max-h-64 overflow-y-auto divide-y divide-slate-100">
-              {notifications.map((item) => (
-                <div
-                  key={item.id}
-                  className={`px-3.5 py-2.5 text-left transition ${
-                    item.unread ? 'bg-brand-soft/40' : 'bg-white'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="text-xs font-bold text-navy leading-snug">
-                      {language === 'hi' ? item.titleHi : item.title}
-                    </p>
-                    {item.unread && <span className="w-2 h-2 mt-1 rounded-full bg-brand shrink-0" />}
-                  </div>
-                  <p className="text-[11px] text-slate-600 mt-0.5">
-                    {language === 'hi' ? item.descHi : item.desc}
-                  </p>
-                  <p className="text-[10px] text-slate-400 mt-1 font-medium">{item.time}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </>
+    <button
+      onClick={onClick}
+      className={`relative rounded-full border flex items-center justify-center transition tap-scale ${
+        mobile
+          ? 'w-8 h-8 sm:w-9 sm:h-9 bg-navy-light border-white/10 text-slate-200 hover:text-white hover:bg-slate-700/80'
+          : 'w-9 h-9 bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
+      }`}
+      aria-label="Notifications"
+    >
+      <Bell className="w-[18px] h-[18px]" />
+      {unreadCount > 0 && (
+        <span
+          className={`absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-gold text-navy text-[10px] font-extrabold flex items-center justify-center ring-2 ${
+            mobile ? 'ring-navy' : 'ring-white'
+          }`}
+        >
+          {unreadCount}
+        </span>
       )}
-    </div>
+    </button>
   );
 }
