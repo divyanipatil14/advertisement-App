@@ -26,7 +26,7 @@ export default function AdvertiserScreen() {
   ];
 
   return (
-    <div className="animate-fade-in max-w-7xl mx-auto w-full lg:px-6 xl:px-8 lg:py-6">
+    <div className="animate-fade-in w-full lg:px-6 xl:px-8 lg:py-5">
       {/* Top Action Header */}
       <div className="px-4 lg:px-0 pt-4 lg:pt-0 pb-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">

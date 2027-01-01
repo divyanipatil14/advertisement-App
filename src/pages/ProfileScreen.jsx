@@ -40,7 +40,7 @@ export default function ProfileScreen() {
   };
 
   return (
-    <div className="animate-fade-in max-w-7xl mx-auto w-full px-4 lg:px-6 xl:px-8 pt-4 lg:py-6 mb-4">
+    <div className="animate-fade-in w-full px-4 lg:px-6 xl:px-8 pt-4 lg:py-5 mb-4">
       <div className="grid grid-cols-1 lg:grid-cols-[350px_1fr] xl:grid-cols-[380px_1fr] gap-5 xl:gap-6 items-start">
         {/* LEFT COLUMN (Desktop Sticky): Profile Card + Groups + Safety Card */}
         <div className="space-y-4 lg:sticky lg:top-20">

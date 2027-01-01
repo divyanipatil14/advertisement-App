@@ -27,17 +27,21 @@ export default function TopHeader() {
       ? t.gamesPage.title
       : activeTab === 'reels'
         ? t.reelsPage.title
-        : activeTab === 'wallet'
-          ? t.walletPage.title
-          : activeTab === 'profile'
-            ? t.profilePage.title
-            : isAdvertiser
-              ? t.advertiserPage.title
-              : isAdmin
-                ? t.adminPage.title
-                : activeTab === 'home'
-                  ? t.nav.home
-                  : t.nav[activeTab] || t.brandName;
+        : activeTab === 'shopping'
+          ? t.upgrade.shoppingZoneTitle
+          : activeTab === 'creator'
+            ? t.upgrade.creatorZoneTitle
+            : activeTab === 'wallet'
+              ? t.walletPage.title
+              : activeTab === 'profile'
+                ? t.profilePage.title
+                : isAdvertiser
+                  ? t.advertiserPage.title
+                  : isAdmin
+                    ? t.adminPage.title
+                    : activeTab === 'home'
+                      ? t.nav.home
+                      : t.nav[activeTab] || t.brandName;
 
   return (
     <header className="sticky top-0 z-30 bg-navy lg:bg-white/95 lg:backdrop-blur-md text-white lg:text-navy shadow-md lg:shadow-sm lg:border-b lg:border-slate-200/80">
@@ -178,7 +182,7 @@ export default function TopHeader() {
       </div>
 
       {/* DESKTOP HEADER (lg+) */}
-      <div className="hidden lg:flex items-center justify-between max-w-7xl mx-auto px-6 xl:px-8 h-16 gap-4">
+      <div className="hidden lg:flex items-center justify-between w-full px-6 xl:px-8 h-16 gap-4">
         <div className="min-w-0 flex items-center gap-3">
           <div className="min-w-0">
             <h1 className="text-lg font-extrabold text-navy tracking-tight leading-none truncate">

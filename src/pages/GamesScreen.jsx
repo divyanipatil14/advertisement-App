@@ -17,7 +17,7 @@ export default function GamesScreen() {
   }, [selectedCategory]);
 
   return (
-    <div className="animate-fade-in max-w-7xl mx-auto w-full lg:px-6 xl:px-8 lg:py-6">
+    <div className="animate-fade-in w-full lg:px-6 xl:px-8 lg:py-5">
       {/* Mobile Page Sub-Header */}
       <div className="lg:hidden px-4 pt-4 pb-1 flex items-center gap-2.5">
         <div className="w-9 h-9 rounded-xl bg-brand-soft text-brand flex items-center justify-center shrink-0">

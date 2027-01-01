@@ -17,6 +17,7 @@ import UserManagement from '../components/admin/UserManagement';
 import ContentModeration from '../components/admin/ContentModeration';
 import WalletLedgerPanel from '../components/admin/WalletLedgerPanel';
 import FraudAlertsPanel from '../components/admin/FraudAlertsPanel';
+import { FRAUD_GUARD_STATS } from '../data/upgradeData';
 
 const ADMIN_TABS = [
   { id: 'analytics', key: 'analytics', icon: BarChart3 },
@@ -110,7 +111,7 @@ export default function AdminScreen() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto w-full px-4 lg:px-6 xl:px-8 pt-4 lg:py-6 mb-6 space-y-5">
+    <div className="w-full px-4 lg:px-6 xl:px-8 pt-4 lg:py-5 mb-4 space-y-5">
       {/* Header Strip with Role-Based Indicator */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
@@ -135,6 +136,59 @@ export default function AdminScreen() {
 
       {/* Top KPI Cards */}
       <AdminKpis pendingAdsCount={adApprovalQueue.length} openFraudCount={openFraudCount} />
+
+      {/* Fraud Detection Guard Status Panel */}
+      <div className="rounded-3xl bg-gradient-to-br from-navy via-slate-900 to-indigo-950 text-white border border-slate-800 shadow-lg p-4 sm:p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0">
+              <ShieldAlert className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-extrabold leading-tight">
+                {t.upgrade.fraudGuardTitle}
+              </h2>
+              <p className="text-[11px] text-slate-300 truncate">{t.upgrade.fraudGuardSub}</p>
+            </div>
+          </div>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10.5px] font-extrabold">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            {t.upgrade.fraudGuardBadge}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+          {FRAUD_GUARD_STATS.map((stat) => (
+            <div
+              key={stat.id}
+              className="rounded-2xl bg-white/5 border border-white/10 p-3.5 flex flex-wrap items-center justify-between gap-2 min-w-0"
+            >
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-bold text-slate-300 leading-snug">
+                  {t.nav.home === 'होम' ? stat.labelHi : stat.label}
+                </p>
+                <p className="text-xl font-extrabold text-white tabular-nums mt-0.5">
+                  {stat.value}
+                </p>
+                <p className="text-[10px] text-slate-400 leading-snug mt-0.5">
+                  {t.nav.home === 'होम' ? stat.detailHi : stat.detail}
+                </p>
+              </div>
+              <span
+                className={`shrink-0 px-2.5 py-0.5 rounded-full text-[9.5px] font-extrabold ${
+                  stat.tone === 'rose'
+                    ? 'bg-rose-500/20 text-rose-300 border border-rose-400/30'
+                    : stat.tone === 'amber'
+                      ? 'bg-amber-500/20 text-amber-300 border border-amber-400/30'
+                      : 'bg-brand/30 text-violet-200 border border-violet-400/30'
+                }`}
+              >
+                {stat.status}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
 
       {/* Admin Sub-Navigation Tabs */}
       <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-card">

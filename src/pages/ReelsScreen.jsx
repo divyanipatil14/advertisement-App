@@ -52,7 +52,7 @@ export default function ReelsScreen() {
   const activeReel = filteredReels[activeIndex] || filteredReels[0];
 
   return (
-    <div className="animate-fade-in w-full max-w-7xl mx-auto lg:px-6 xl:px-8 lg:py-5">
+    <div className="animate-fade-in w-full lg:px-6 xl:px-8 lg:py-5">
       {/* Sub-tab Switcher: Short Reels (15s) vs Malwa Mini-Cinema (2–10 min) */}
       <div className="px-4 lg:px-0 pt-3 lg:pt-0 pb-2">
         <div className="inline-flex w-full sm:w-auto p-1 rounded-2xl bg-slate-200/75 border border-slate-200">
@@ -173,10 +173,10 @@ export default function ReelsScreen() {
         </>
       )}
 
-      {/* Floating + Upload Button (Mobile primary, Desktop subtle shortcut) */}
+      {/* Floating + Upload Button (Mobile only; Desktop already has Quick Upload in sidebar) */}
           <button
             onClick={() => setShowUploadReelModal(true)}
-            className="fixed bottom-[76px] right-4 sm:right-[calc(50%-208px)] lg:bottom-7 lg:right-7 z-30 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-gradient-to-r from-brand to-indigo-600 text-white text-xs font-extrabold shadow-glow-purple hover:brightness-110 transition-all tap-scale ring-2 ring-white/30"
+            className="lg:hidden fixed bottom-[82px] right-4 sm:right-[calc(50%-208px)] z-30 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-gradient-to-r from-brand to-indigo-600 text-white text-xs font-extrabold shadow-glow-purple hover:brightness-110 transition-all tap-scale ring-2 ring-white/30"
             aria-label={rp.uploadReelTitle}
           >
             <Plus className="w-4 h-4 stroke-[3px]" />

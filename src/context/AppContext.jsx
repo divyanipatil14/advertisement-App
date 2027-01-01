@@ -30,6 +30,12 @@ export function AppProvider({ children }) {
   const [xp, setXp] = useState(USER_PROFILE.xpCurrent);
   const [cash, setCash] = useState(USER_PROFILE.cashBalance);
   const [pendingCash, setPendingCash] = useState(INITIAL_PENDING_CASH);
+  const [totalEarnings, setTotalEarnings] = useState(USER_PROFILE.cashBalance + INITIAL_PENDING_CASH);
+  const [todayEarnings, setTodayEarnings] = useState(18);
+  const [streakDays, setStreakDays] = useState(USER_PROFILE.streakDays);
+  const [dailyBonusClaimed, setDailyBonusClaimed] = useState(false);
+  const [checkedInDays, setCheckedInDays] = useState([1, 2, 3, 4, 5, 6]);
+  const [appliedCollabIds, setAppliedCollabIds] = useState([]);
   const [couponsCount, setCouponsCount] = useState(ACTIVE_COUPONS_COUNT);
   const [completedMissions, setCompletedMissions] = useState([]);
   const [completedDailyTaskIds, setCompletedDailyTaskIds] = useState([]);
@@ -216,6 +222,8 @@ export function AppProvider({ children }) {
       setCompletedMissions((prev) => [...prev, mission.id]);
       if (mission.rewardType === 'cash') {
         setCash((prev) => prev + mission.rewardValue);
+        setTotalEarnings((prev) => prev + mission.rewardValue);
+        setTodayEarnings((prev) => prev + mission.rewardValue);
         pushTransaction({
           activity: `${mission.brand} Sponsored Mission`,
           activityHi: `${mission.brand} स्पॉन्सर्ड मिशन`,
@@ -258,6 +266,8 @@ export function AppProvider({ children }) {
       setCompletedDailyTaskIds((prev) => [...prev, task.id]);
       if (task.rewardType === 'cash') {
         setCash((prev) => prev + task.rewardValue);
+        setTotalEarnings((prev) => prev + task.rewardValue);
+        setTodayEarnings((prev) => prev + task.rewardValue);
         pushTransaction({
           activity: task.title,
           activityHi: task.titleHi,
@@ -749,6 +759,8 @@ export function AppProvider({ children }) {
   const redeemScannedQr = useCallback(
     (shopQr) => {
       setCash((prev) => prev + shopQr.reward);
+      setTotalEarnings((prev) => prev + shopQr.reward);
+      setTodayEarnings((prev) => prev + shopQr.reward);
       setCouponsCount((prev) => prev + 1);
       pushTransaction({
         activity: `QR Redeemed — ${shopQr.shop}, ${shopQr.area.split(',')[0]}`,
@@ -936,6 +948,84 @@ export function AppProvider({ children }) {
     [showToast, t.opinionBattle.modal.successToast]
   );
 
+  const claimDailyBonus = useCallback(() => {
+    if (dailyBonusClaimed) return;
+    setDailyBonusClaimed(true);
+    setCheckedInDays((prev) => (prev.includes(7) ? prev : [...prev, 7]));
+    setStreakDays((prev) => prev + 1);
+    setXp((prev) => prev + 100);
+    setCash((prev) => prev + 5);
+    setTotalEarnings((prev) => prev + 5);
+    setTodayEarnings((prev) => prev + 5);
+    pushTransaction({
+      activity: 'Day 7 Daily Check-in Streak Bonus',
+      activityHi: 'दिन 7 डेली चेक-इन स्ट्रीक बोनस',
+      type: 'earned',
+      amount: '+100 XP & +₹5',
+      isXp: false,
+      status: 'Approved',
+    });
+    showToast(
+      language === 'hi'
+        ? 'बधाई! +100 XP और +₹5 डेली स्ट्रीक बोनस मिला 🔥'
+        : 'Day 7 Bonus claimed! +100 XP & +₹5 added 🔥',
+      'cash'
+    );
+  }, [dailyBonusClaimed, language, pushTransaction, showToast]);
+
+  const applyBrandCollab = useCallback(
+    (collab) => {
+      if (appliedCollabIds.includes(collab.id)) return;
+      setAppliedCollabIds((prev) => [...prev, collab.id]);
+      showToast(
+        language === 'hi'
+          ? `${collab.brand} कोलैबरेशन के लिए आवेदन भेजा गया!`
+          : `Applied to ${collab.brand} collaboration!`,
+        'success'
+      );
+    },
+    [appliedCollabIds, language, showToast]
+  );
+
+  const redeemShoppingDeal = useCallback(
+    (deal) => {
+      if (xp >= deal.coinsDiscount) {
+        setXp((prev) => prev - deal.coinsDiscount);
+        pushTransaction({
+          activity: `Coin Discount — ${deal.store}`,
+          activityHi: `कॉइन डिस्काउंट — ${deal.store}`,
+          type: 'coupon',
+          amount: `-${deal.coinsDiscount} XP`,
+          isXp: true,
+          status: 'Approved',
+        });
+      }
+      setCouponsCount((prev) => prev + 1);
+      setActiveCoupon({
+        id: deal.id,
+        shop: deal.store,
+        area: deal.area,
+        category: deal.badge,
+        categoryHi: deal.badgeHi,
+        discount: deal.discountTag.replace(' OFF', ''),
+        headline: language === 'hi' ? deal.titleHi : deal.title,
+        headlineHi: deal.titleHi,
+        validTill: deal.validTill,
+        distance: deal.isLocal ? 'Indore' : 'Online',
+        code: deal.code,
+        badgeColor: 'bg-brand',
+        emoji: '🛍️',
+      });
+      showToast(
+        language === 'hi'
+          ? `${deal.store} कूपन अनलॉक हुआ! (${deal.code})`
+          : `${deal.store} coupon unlocked! (${deal.code})`,
+        'success'
+      );
+    },
+    [language, pushTransaction, showToast, xp]
+  );
+
   const unreadCount = notifications.filter((n) => n.unread).length;
 
   return (
@@ -955,6 +1045,15 @@ export function AppProvider({ children }) {
         cash,
         pendingCash,
         setPendingCash,
+        totalEarnings,
+        todayEarnings,
+        streakDays,
+        dailyBonusClaimed,
+        checkedInDays,
+        claimDailyBonus,
+        appliedCollabIds,
+        applyBrandCollab,
+        redeemShoppingDeal,
         couponsCount,
         setCouponsCount,
         transactions,

@@ -57,7 +57,7 @@ export default function ProfileHeaderCard() {
 
       <div className="px-4 sm:px-5 pb-5">
         {/* Avatar */}
-        <div className="-mt-10 flex items-end justify-between gap-2 mb-3">
+        <div className="relative z-10 -mt-10 flex items-end justify-between gap-2 mb-3">
           <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-brand-light via-brand to-gold p-1 shadow-lg">
             <div className="w-full h-full rounded-[20px] bg-navy text-white flex items-center justify-center font-extrabold text-2xl">
               {initials}

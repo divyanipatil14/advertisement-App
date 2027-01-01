@@ -12,6 +12,8 @@ import {
   ChevronLeft,
   Briefcase,
   ShieldCheck,
+  ShoppingBag,
+  Sparkles,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
@@ -19,12 +21,14 @@ const NAV_ITEMS = [
   { id: 'home', icon: Home, labelKey: 'home' },
   { id: 'games', icon: Gamepad2, labelKey: 'games' },
   { id: 'reels', icon: Clapperboard, labelKey: 'reels' },
+  { id: 'shopping', icon: ShoppingBag, labelOverride: 'navShop' },
+  { id: 'creator', icon: Sparkles, labelOverride: 'navCreator' },
   { id: 'wallet', icon: Wallet, labelKey: 'wallet' },
   { id: 'profile', icon: User, labelKey: 'profile' },
 ];
 
 export default function SidebarNav() {
-  const { activeTab, setActiveTab, t, language, xp, cash, userProfile } = useApp();
+  const { activeTab, setActiveTab, t, language, xp, cash, streakDays, userProfile } = useApp();
   const [collapsed, setCollapsed] = useState(false);
 
   const initials = userProfile.name
@@ -36,7 +40,7 @@ export default function SidebarNav() {
 
   return (
     <aside
-      className={`hidden lg:flex lg:flex-col shrink-0 bg-navy text-white min-h-screen sticky top-0 h-screen border-r border-slate-800/80 z-30 transition-all duration-250 ${
+      className={`hidden lg:flex lg:flex-col shrink-0 self-start bg-navy text-white sticky top-0 h-screen border-r border-slate-800/80 z-30 transition-all duration-250 ${
         collapsed ? 'w-[78px]' : 'w-64'
       }`}
       aria-label="Desktop Sidebar Navigation"
@@ -114,8 +118,9 @@ export default function SidebarNav() {
             {t.sidebar.menuLabel}
           </p>
         )}
-        {NAV_ITEMS.map(({ id, icon: Icon, labelKey }) => {
+        {NAV_ITEMS.map(({ id, icon: Icon, labelKey, labelOverride }) => {
           const isActive = activeTab === id;
+          const label = labelOverride ? t.upgrade[labelOverride] : t.nav[labelKey];
           return (
             <button
               key={id}
@@ -124,7 +129,7 @@ export default function SidebarNav() {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               aria-current={isActive ? 'page' : undefined}
-              title={t.nav[labelKey]}
+              title={label}
               className={`w-full flex items-center ${
                 collapsed ? 'justify-center px-0' : 'gap-3 px-3.5'
               } py-2.5 rounded-xl text-sm transition-all duration-200 tap-scale ${
@@ -134,7 +139,7 @@ export default function SidebarNav() {
               }`}
             >
               <Icon className={`w-[19px] h-[19px] shrink-0 ${isActive ? 'stroke-[2.4px]' : 'stroke-[1.9px]'}`} />
-              {!collapsed && <span>{t.nav[labelKey]}</span>}
+              {!collapsed && <span>{label}</span>}
               {!collapsed && id === 'games' && !isActive && (
                 <span className="ml-auto px-1.5 py-0.5 rounded-md bg-gold/20 text-gold-light text-[9.5px] font-extrabold">
                   HOT
@@ -213,7 +218,7 @@ export default function SidebarNav() {
               <p className="text-xs font-bold text-white truncate">{userProfile.name}</p>
               <p className="text-[10.5px] text-gold-light font-semibold flex items-center gap-1 mt-0.5">
                 <Flame className="w-3 h-3 fill-gold text-gold" />
-                7 {t.sidebar.streakPill}
+                {streakDays} {t.sidebar.streakPill}
               </p>
             </div>
           )}

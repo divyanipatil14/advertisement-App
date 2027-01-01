@@ -54,7 +54,7 @@ export default function ReelCard({ reel, isActive = true, isMuted, onToggleMute,
     setIsPlaying(isActive);
   }, [reel.id, isActive]);
 
-  // Simulated watch progress bar (rewards +5 XP once sponsored reel completes ~5s watch)
+  // Simulated watch progress bar
   useEffect(() => {
     if (!isActive || !isPlaying) return;
 
@@ -65,9 +65,6 @@ export default function ReelCard({ reel, isActive = true, isMuted, onToggleMute,
       setProgress((prev) => {
         const next = prev + step;
         if (next >= 100) {
-          if (reel.isSponsored && !isXpClaimed) {
-            claimReelXp(reel.id, reel.xpReward || 5);
-          }
           return reel.isSponsored ? 100 : 0;
         }
         return next;
@@ -75,7 +72,14 @@ export default function ReelCard({ reel, isActive = true, isMuted, onToggleMute,
     }, tickMs);
 
     return () => clearInterval(timer);
-  }, [isActive, isPlaying, reel.id, reel.isSponsored, reel.xpReward, isXpClaimed, claimReelXp]);
+  }, [isActive, isPlaying, reel.id, reel.isSponsored]);
+
+  // Reward XP safely outside the setProgress updater callback
+  useEffect(() => {
+    if (progress >= 100 && reel.isSponsored && !isXpClaimed) {
+      claimReelXp(reel.id, reel.xpReward || 5);
+    }
+  }, [progress, reel.isSponsored, reel.id, reel.xpReward, isXpClaimed, claimReelXp]);
 
   const handleSurfaceTap = () => {
     if (showReportMenu) {
@@ -115,7 +119,9 @@ export default function ReelCard({ reel, isActive = true, isMuted, onToggleMute,
 
   return (
     <div
-      className={`relative w-full h-full overflow-hidden bg-navy select-none ${className}`}
+      className={`relative w-full h-full overflow-hidden bg-navy select-none ${
+        reel.isSponsored ? 'ring-2 ring-inset ring-gold/75 shadow-[inset_0_0_32px_rgba(245,158,11,0.2)]' : ''
+      } ${className}`}
       onClick={handleSurfaceTap}
     >
       {/* Background Video Thumbnail with subtle motion while playing */}
@@ -153,7 +159,7 @@ export default function ReelCard({ reel, isActive = true, isMuted, onToggleMute,
                 <>
                   <Sparkles className="w-3.5 h-3.5 text-gold-light" />
                   <span>
-                    {rp.sponsoredBadge} • +{reel.xpReward || 5} XP
+                    {t.upgrade.sponsoredEligible} • +{reel.xpReward || 5} XP
                   </span>
                 </>
               )}
@@ -299,7 +305,7 @@ export default function ReelCard({ reel, isActive = true, isMuted, onToggleMute,
 
       {/* BOTTOM-LEFT INFO: Creator, Follow, Caption, Category Tag */}
       <div
-        className="absolute left-3.5 right-16 bottom-6 z-20 text-white"
+        className="absolute left-3.5 right-16 bottom-20 lg:bottom-6 z-20 text-white"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2.5 mb-2">

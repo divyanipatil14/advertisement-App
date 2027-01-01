@@ -3,9 +3,12 @@ import { AppProvider, useApp } from './context/AppContext';
 import MobileShell from './components/layout/MobileShell';
 import TopHeader from './components/layout/TopHeader';
 import BottomNav from './components/layout/BottomNav';
+import AppFooter from './components/layout/AppFooter';
 import HomeScreen from './pages/HomeScreen';
 import GamesScreen from './pages/GamesScreen';
 import ReelsScreen from './pages/ReelsScreen';
+import ShoppingScreen from './pages/ShoppingScreen';
+import CreatorZoneScreen from './pages/CreatorZoneScreen';
 import WalletScreen from './pages/WalletScreen';
 import AdvertiserScreen from './pages/AdvertiserScreen';
 import ProfileScreen from './pages/ProfileScreen';
@@ -44,6 +47,10 @@ function AppContent() {
         return <GamesScreen />;
       case 'reels':
         return <ReelsScreen />;
+      case 'shopping':
+        return <ShoppingScreen />;
+      case 'creator':
+        return <CreatorZoneScreen />;
       case 'wallet':
         return <WalletScreen />;
       case 'advertiser':
@@ -63,13 +70,15 @@ function AppContent() {
 
       <main
         className={`flex-1 ${
-          activeTab === 'reels' ? 'pb-16 lg:pb-8' : 'pb-24 lg:pb-10'
+          activeTab === 'reels' ? 'pb-2 lg:pb-4' : 'pb-2 lg:pb-3'
         }`}
       >
         <div key={activeTab} className="animate-page-enter">
           {renderScreen()}
         </div>
       </main>
+
+      <AppFooter />
 
       <BottomNav />
 
